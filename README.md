@@ -1,4 +1,4 @@
-# DocuNest 2.0 MVP — Locked First MVP for Jahanzaib
+# DocuNest 2.0 MVP — Locked First MVP
 
 **Status:** LOCKED — first MVP to build.  
 **Idea:** Personal document organizer + Family Vault. "Your Life's Paperwork, On Autopilot."

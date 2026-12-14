@@ -1,0 +1,47 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isSignedIn() { return request.auth != null; }
+    function isVaultMember(vaultId) {
+      // Direct field read on the vault doc itself (no get()) so list
+      // queries on /vaults are allowed by Firestore's query engine.
+      return isSignedIn() && resource.data.memberIds.hasAny([request.auth.uid]);
+    }
+    function isVaultOwner(vaultId) {
+      return isSignedIn() && resource.data.ownerId == request.auth.uid;
+    }
+    match /users/{uid} {
+      allow read, write: if isSignedIn() && request.auth.uid == uid;
+    }
+    match /vaults/{vaultId} {
+      // Read: any member. Use resource.data (not get) so collection
+      // queries like where('memberIds','array-contains',uid) are allowed.
+      allow read: if isSignedIn() && resource.data.memberIds.hasAny([request.auth.uid]);
+      allow create: if isSignedIn() && request.resource.data.ownerId == request.auth.uid;
+      allow update: if isSignedIn() && resource.data.ownerId == request.auth.uid
+        || (isSignedIn() && request.resource.data.memberIds.hasAll(resource.data.memberIds) && request.resource.data.memberIds.hasAny([request.auth.uid]));
+      allow delete: if isSignedIn() && resource.data.ownerId == request.auth.uid;
+      // Subcollections: parent-vault membership check via get() (single doc).
+      match /documents/{docId} {
+        allow read, write: if isSignedIn() &&
+          get(/databases/$(database)/documents/vaults/$(vaultId)).data.memberIds.hasAny([request.auth.uid]);
+      }
+      match /warranties/{warrantyId} {
+        allow read, write: if isSignedIn() &&
+          get(/databases/$(database)/documents/vaults/$(vaultId)).data.memberIds.hasAny([request.auth.uid]);
+      }
+      match /claims/{claimId} {
+        allow read, write: if isSignedIn() &&
+          get(/databases/$(database)/documents/vaults/$(vaultId)).data.memberIds.hasAny([request.auth.uid]);
+      }
+      match /shares/{shareId} {
+        allow read, create, update: if isSignedIn() &&
+          get(/databases/$(database)/documents/vaults/$(vaultId)).data.memberIds.hasAny([request.auth.uid]);
+      }
+    }
+    match /playbooks/{docTypeId} {
+      allow read: if isSignedIn();
+      allow write: if false;
+    }
+  }
+}

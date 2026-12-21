@@ -1,47 +1,56 @@
-# DocuNest 2.0 MVP — Locked First MVP
+# Welcome to your Expo app 👋
 
-**Status:** LOCKED — first MVP to build.  
-**Idea:** Personal document organizer + Family Vault. "Your Life's Paperwork, On Autopilot."
+This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
 
-## What's in this folder
+## Get started
 
-```
-docunest-mvp/
-  docs/                 # Phase 1 + 2 — research, PRD, design
-    PRD.md
-    ARCHITECTURE.md
-    FIRESTORE-DATA-MODEL.md
-    USER-FLOWS.md
-    UI-DESIGN.md
-    PLAY-CONSOLE-RELEASE.md
-  app/                  # Phase 3 — complete working Expo app
-    README.md           # exact Mac run steps
-    package.json, app.json, eas.json, tsconfig.json
-    app/                # Expo Router screens (all 10 screens)
-    src/                # components, services, store, data, types, utils
-    firestore.rules, storage.rules
-  docunest-mvp.zip      # Phase 4 — full project zip (created after verification)
-```
+1. Install dependencies
 
-## Quick start (Mac)
+   ```bash
+   npm install
+   ```
+
+2. Start the app
+
+   ```bash
+   npx expo start
+   ```
+
+In the output, you'll find options to open the app in a
+
+- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
+- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
+- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
+- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
+
+You can start developing by editing the files inside the **src/app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
+
+## Get a fresh project
+
+When you're ready, run:
 
 ```bash
-cd app
-npm install
-npx expo start
-# Scan QR with Expo Go on your phone
+npm run reset-project
 ```
 
-Full steps: `app/README.md`.
+This command will move the starter code to the **example** directory and create a blank **src/app** directory where you can start developing.
 
-## Stack — simple + free
+### Other setup steps
 
-React Native + Expo + Firebase only. No NADRA / no government API.
-See `docs/ARCHITECTURE.md` for the full stack, free libraries, and the Blaze catch
-(Storage/Functions need Blaze enabled, $0/mo within free quotas, $5 budget alert).
+- To set up ESLint for linting, run `npx expo lint`, or follow our guide on ["Using ESLint and Prettier"](https://docs.expo.dev/guides/using-eslint/)
+- If you'd like to set up unit testing, follow our guide on ["Unit Testing with Jest"](https://docs.expo.dev/develop/unit-testing/)
+- Learn more about the TypeScript setup in this template in our guide on ["Using TypeScript"](https://docs.expo.dev/guides/typescript/)
 
-## Play Console
+## Learn more
 
-Jahanzaib has a Google Play Console developer account. Release steps are in
-`docs/PLAY-CONSOLE-RELEASE.md`. **Do NOT upload without his explicit approval.**
-Closed testing (12 testers × 14 days) is required before production.
+To learn more about developing your project with Expo, look at the following resources:
+
+- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
+- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
+
+## Join the community
+
+Join our community of developers creating universal apps.
+
+- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
+- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.

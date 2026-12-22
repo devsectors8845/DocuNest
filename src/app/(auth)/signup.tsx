@@ -1,9 +1,8 @@
-import { signUp } from "@/services/auth";
+import { getAuthErrorMessage, signUp } from "@/services/auth";
 import { router } from "expo-router";
 import { useState } from "react";
 import {
     ActivityIndicator,
-    Alert,
     ImageBackground,
     KeyboardAvoidingView,
     Platform,
@@ -18,6 +17,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 
 type UsageType = "Personal" | "Family" | "Office";
 type PlanType = "Single" | "Family";
+type Notice = { kind: "error" | "success"; title: string; message: string };
 
 export default function SignUpScreen() {
   const [fullName, setFullName] = useState("");
@@ -29,44 +29,54 @@ export default function SignUpScreen() {
   const [planType, setPlanType] = useState<PlanType>("Single");
 
   const [loading, setLoading] = useState(false);
+  const [notice, setNotice] = useState<Notice | null>(null);
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
 
   const handleSignUp = async () => {
+    setNotice(null);
     if (!fullName.trim() || !email.trim() || !password || !confirmPassword) {
-      Alert.alert(
-        "Missing information",
-        "Please complete all required fields.",
-      );
+      setNotice({
+        kind: "error",
+        title: "Missing information",
+        message: "Please complete all required fields.",
+      });
       return;
     }
 
     if (password.length < 8) {
-      Alert.alert(
-        "Weak password",
-        "Your password must contain at least 8 characters.",
-      );
+      setNotice({
+        kind: "error",
+        title: "Weak password",
+        message: "Your password must contain at least 8 characters.",
+      });
       return;
     }
 
     if (password !== confirmPassword) {
-      Alert.alert("Password mismatch", "Your passwords do not match.");
+      setNotice({
+        kind: "error",
+        title: "Password mismatch",
+        message: "Your passwords do not match.",
+      });
       return;
     }
 
     try {
       setLoading(true);
       await signUp(fullName.trim(), email.trim(), password);
-
-      Alert.alert(
-        "Account created!",
-        "A verification link has been sent to your email. Please verify your email to continue.",
-      );
-    } catch (error: any) {
-      Alert.alert(
-        "Registration failed",
-        error?.message || "Something went wrong. Please try again.",
-      );
+      setNotice({
+        kind: "success",
+        title: "Account created",
+        message:
+          "Open the verification link Firebase sent to your email. Then sign in to continue.",
+      });
+    } catch (error: unknown) {
+      setNotice({
+        kind: "error",
+        title: "Registration failed",
+        message: getAuthErrorMessage(error),
+      });
     } finally {
       setLoading(false);
     }
@@ -141,6 +151,30 @@ export default function SignUpScreen() {
                   Get started with your secure document space.
                 </Text>
               </View>
+
+              {notice && (
+                <View
+                  accessibilityRole="alert"
+                  style={[
+                    styles.notice,
+                    notice.kind === "success"
+                      ? styles.successNotice
+                      : styles.errorNotice,
+                  ]}
+                >
+                  <Text style={styles.noticeTitle}>{notice.title}</Text>
+                  <Text style={styles.noticeMessage}>{notice.message}</Text>
+                  {notice.kind === "success" && (
+                    <Pressable
+                      onPress={() => router.replace("/(auth)/signin")}
+                      accessibilityRole="button"
+                      style={styles.noticeAction}
+                    >
+                      <Text style={styles.noticeActionText}>Go to sign in</Text>
+                    </Pressable>
+                  )}
+                </View>
+              )}
 
               <View style={styles.form}>
                 {renderInput(
@@ -336,6 +370,41 @@ const styles = StyleSheet.create({
   header: {
     alignItems: "center",
     marginBottom: 28,
+  },
+  notice: {
+    borderRadius: 12,
+    borderWidth: 1,
+    padding: 14,
+    marginBottom: 18,
+    gap: 5,
+  },
+  successNotice: {
+    backgroundColor: "rgba(14, 175, 168, 0.16)",
+    borderColor: "rgba(53, 207, 193, 0.55)",
+  },
+  errorNotice: {
+    backgroundColor: "rgba(220, 70, 70, 0.16)",
+    borderColor: "rgba(255, 125, 125, 0.55)",
+  },
+  noticeTitle: {
+    color: "#FFFFFF",
+    fontSize: 14,
+    fontWeight: "700",
+  },
+  noticeMessage: {
+    color: "#E7F0FF",
+    fontSize: 13,
+    lineHeight: 19,
+  },
+  noticeAction: {
+    alignSelf: "flex-start",
+    paddingVertical: 8,
+    marginTop: 3,
+  },
+  noticeActionText: {
+    color: "#55CFFF",
+    fontSize: 13,
+    fontWeight: "700",
   },
   brand: {
     color: "#FFFFFF",

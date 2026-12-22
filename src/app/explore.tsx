@@ -1,180 +1,614 @@
-import { Image } from 'expo-image';
-import { SymbolView } from 'expo-symbols';
-import { Platform, Pressable, ScrollView, StyleSheet } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { SymbolView } from "expo-symbols";
+import type { ComponentProps } from "react";
+import { ScrollView, StyleSheet, Text, View, useColorScheme } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
 
-import { ExternalLink } from '@/components/external-link';
-import { ThemedText } from '@/components/themed-text';
-import { ThemedView } from '@/components/themed-view';
-import { Collapsible } from '@/components/ui/collapsible';
-import { WebBadge } from '@/components/web-badge';
-import { BottomTabInset, MaxContentWidth, Spacing } from '@/constants/theme';
-import { useTheme } from '@/hooks/use-theme';
+type Palette = {
+  background: string;
+  surface: string;
+  surfaceMuted: string;
+  text: string;
+  muted: string;
+  border: string;
+  primary: string;
+  teal: string;
+  radar: string;
+  radarBorder: string;
+  radarText: string;
+  radarMuted: string;
+};
 
-export default function TabTwoScreen() {
-  const safeAreaInsets = useSafeAreaInsets();
-  const insets = {
-    ...safeAreaInsets,
-    bottom: safeAreaInsets.bottom + BottomTabInset + Spacing.three,
-  };
-  const theme = useTheme();
+const palettes: Record<"light" | "dark", Palette> = {
+  light: {
+    background: "#F5F7FC",
+    surface: "#FFFFFF",
+    surfaceMuted: "#F0F4FA",
+    text: "#17243A",
+    muted: "#65738A",
+    border: "#E1E7F0",
+    primary: "#246BFD",
+    teal: "#0EAFA8",
+    radar: "#17366E",
+    radarBorder: "#294C88",
+    radarText: "#FFFFFF",
+    radarMuted: "#C3D5F4",
+  },
+  dark: {
+    background: "#0B1220",
+    surface: "#141E30",
+    surfaceMuted: "#1B2940",
+    text: "#F2F5FB",
+    muted: "#A8B5C9",
+    border: "#2A3951",
+    primary: "#6EA8FF",
+    teal: "#35CFC1",
+    radar: "#142B53",
+    radarBorder: "#294C78",
+    radarText: "#F7FAFF",
+    radarMuted: "#BDD0EC",
+  },
+};
 
-  const contentPlatformStyle = Platform.select({
-    android: {
-      paddingTop: insets.top,
-      paddingLeft: insets.left,
-      paddingRight: insets.right,
-      paddingBottom: insets.bottom,
-    },
-    web: {
-      paddingTop: Spacing.six,
-      paddingBottom: Spacing.four,
-    },
-  });
+const actionStyles = StyleSheet.create({
+  card: {
+    flex: 1,
+    minWidth: 0,
+    minHeight: 112,
+    borderRadius: 16,
+    borderWidth: 1,
+    padding: 12,
+  },
+  icon: {
+    width: 37,
+    height: 37,
+    borderRadius: 12,
+    alignItems: "center",
+    justifyContent: "center",
+    marginBottom: 9,
+  },
+  title: {
+    fontSize: 13,
+    fontWeight: "700",
+  },
+  subtitle: {
+    fontSize: 10,
+    lineHeight: 14,
+    marginTop: 3,
+  },
+});
 
+function AppSymbol({
+  ios,
+  android,
+  color,
+  size = 20,
+}: {
+  ios: string;
+  android: string;
+  color: string;
+  size?: number;
+}) {
   return (
-    <ScrollView
-      style={[styles.scrollView, { backgroundColor: theme.background }]}
-      contentInset={insets}
-      contentContainerStyle={[styles.contentContainer, contentPlatformStyle]}>
-      <ThemedView style={styles.container}>
-        <ThemedView style={styles.titleContainer}>
-          <ThemedText type="subtitle">Explore</ThemedText>
-          <ThemedText style={styles.centerText} themeColor="textSecondary">
-            This starter app includes example{'\n'}code to help you get started.
-          </ThemedText>
-
-          <ExternalLink href="https://docs.expo.dev" asChild>
-            <Pressable style={({ pressed }) => pressed && styles.pressed}>
-              <ThemedView type="backgroundElement" style={styles.linkButton}>
-                <ThemedText type="link">Expo documentation</ThemedText>
-                <SymbolView
-                  tintColor={theme.text}
-                  name={{ ios: 'arrow.up.right.square', android: 'link', web: 'link' }}
-                  size={12}
-                />
-              </ThemedView>
-            </Pressable>
-          </ExternalLink>
-        </ThemedView>
-
-        <ThemedView style={styles.sectionsWrapper}>
-          <Collapsible title="File-based routing">
-            <ThemedText type="small">
-              This app has two screens: <ThemedText type="code">src/app/index.tsx</ThemedText> and{' '}
-              <ThemedText type="code">src/app/explore.tsx</ThemedText>
-            </ThemedText>
-            <ThemedText type="small">
-              The layout file in <ThemedText type="code">src/app/_layout.tsx</ThemedText> sets up
-              the tab navigator.
-            </ThemedText>
-            <ExternalLink href="https://docs.expo.dev/router/introduction">
-              <ThemedText type="linkPrimary">Learn more</ThemedText>
-            </ExternalLink>
-          </Collapsible>
-
-          <Collapsible title="Android, iOS, and web support">
-            <ThemedView type="backgroundElement" style={styles.collapsibleContent}>
-              <ThemedText type="small">
-                You can open this project on Android, iOS, and the web. To open the web version,
-                press <ThemedText type="smallBold">w</ThemedText> in the terminal running this
-                project.
-              </ThemedText>
-              <Image
-                source={require('@/assets/images/tutorial-web.png')}
-                style={styles.imageTutorial}
-              />
-            </ThemedView>
-          </Collapsible>
-
-          <Collapsible title="Images">
-            <ThemedText type="small">
-              For static images, you can use the <ThemedText type="code">@2x</ThemedText> and{' '}
-              <ThemedText type="code">@3x</ThemedText> suffixes to provide files for different
-              screen densities.
-            </ThemedText>
-            <Image source={require('@/assets/images/react-logo.png')} style={styles.imageReact} />
-            <ExternalLink href="https://reactnative.dev/docs/images">
-              <ThemedText type="linkPrimary">Learn more</ThemedText>
-            </ExternalLink>
-          </Collapsible>
-
-          <Collapsible title="Light and dark mode components">
-            <ThemedText type="small">
-              This template has light and dark mode support. The{' '}
-              <ThemedText type="code">useColorScheme()</ThemedText> hook lets you inspect what the
-              user&apos;s current color scheme is, and so you can adjust UI colors accordingly.
-            </ThemedText>
-            <ExternalLink href="https://docs.expo.dev/develop/user-interface/color-themes/">
-              <ThemedText type="linkPrimary">Learn more</ThemedText>
-            </ExternalLink>
-          </Collapsible>
-
-          <Collapsible title="Animations">
-            <ThemedText type="small">
-              This template includes an example of an animated component. The{' '}
-              <ThemedText type="code">src/components/ui/collapsible.tsx</ThemedText> component uses
-              the powerful <ThemedText type="code">react-native-reanimated</ThemedText> library to
-              animate opening this hint.
-            </ThemedText>
-          </Collapsible>
-        </ThemedView>
-        {Platform.OS === 'web' && <WebBadge />}
-      </ThemedView>
-    </ScrollView>
+    <SymbolView
+        name={{ ios, android, web: android } as ComponentProps<typeof SymbolView>["name"]}
+      tintColor={color}
+      size={size}
+    />
   );
 }
 
-const styles = StyleSheet.create({
-  scrollView: {
-    flex: 1,
-  },
-  contentContainer: {
-    flexDirection: 'row',
-    justifyContent: 'center',
-  },
-  container: {
-    maxWidth: MaxContentWidth,
-    flexGrow: 1,
-  },
-  titleContainer: {
-    gap: Spacing.three,
-    alignItems: 'center',
-    paddingHorizontal: Spacing.four,
-    paddingVertical: Spacing.six,
-  },
-  centerText: {
-    textAlign: 'center',
-  },
-  pressed: {
-    opacity: 0.7,
-  },
-  linkButton: {
-    flexDirection: 'row',
-    paddingHorizontal: Spacing.four,
-    paddingVertical: Spacing.two,
-    borderRadius: Spacing.five,
-    justifyContent: 'center',
-    gap: Spacing.one,
-    alignItems: 'center',
-  },
-  sectionsWrapper: {
-    gap: Spacing.five,
-    paddingHorizontal: Spacing.four,
-    paddingTop: Spacing.three,
-  },
-  collapsibleContent: {
-    alignItems: 'center',
-  },
-  imageTutorial: {
-    width: '100%',
-    aspectRatio: 296 / 171,
-    borderRadius: Spacing.three,
-    marginTop: Spacing.two,
-  },
-  imageReact: {
-    width: 100,
-    height: 100,
-    alignSelf: 'center',
-  },
-});
+function QuickAction({
+  ios,
+  android,
+  title,
+  subtitle,
+  color,
+  palette,
+}: {
+  ios: string;
+  android: string;
+  title: string;
+  subtitle: string;
+  color: string;
+  palette: Palette;
+}) {
+  return (
+    <View
+      accessible
+      accessibilityLabel={`${title}. ${subtitle}. Action coming later.`}
+      style={[
+        actionStyles.card,
+        { backgroundColor: palette.surface, borderColor: palette.border },
+      ]}
+    >
+      <View style={[actionStyles.icon, { backgroundColor: palette.surfaceMuted }]}>
+        <AppSymbol ios={ios} android={android} color={color} size={21} />
+      </View>
+      <Text style={[actionStyles.title, { color: palette.text }]}>{title}</Text>
+      <Text style={[actionStyles.subtitle, { color: palette.muted }]}>
+        {subtitle}
+      </Text>
+    </View>
+  );
+}
+
+export default function HomeScreen() {
+  const colorScheme = useColorScheme();
+  const palette = palettes[colorScheme === "dark" ? "dark" : "light"];
+  const styles = createStyles(palette);
+
+  return (
+    <SafeAreaView style={styles.safeArea} edges={["top", "left", "right"]}>
+      <ScrollView
+        contentContainerStyle={styles.content}
+        showsVerticalScrollIndicator={false}
+      >
+        <View style={styles.header}>
+          <View style={styles.brandGroup}>
+            <View style={styles.brandMark}>
+              <AppSymbol ios="house.fill" android="home" color="#FFFFFF" size={22} />
+            </View>
+            <View>
+              <Text style={styles.brand}>DocuNest</Text>
+              <Text style={styles.brandCaption}>YOUR LIFE, IN ORDER</Text>
+            </View>
+          </View>
+          <View style={styles.headerBadge}>
+            <AppSymbol
+              ios="person.crop.circle"
+              android="account_circle"
+              color={palette.muted}
+              size={24}
+            />
+          </View>
+        </View>
+
+        <View style={styles.intro}>
+          <Text accessibilityRole="header" style={styles.pageTitle}>
+            Your space,
+            {"\n"}beautifully in order.
+          </Text>
+          <Text style={styles.pageSubtitle}>
+            Keep the documents and dates that matter close at hand.
+          </Text>
+        </View>
+
+        <View style={styles.radarCard}>
+          <View style={styles.radarTopRow}>
+            <View style={styles.radarLabelGroup}>
+              <View style={styles.radarIcon}>
+                <AppSymbol
+                  ios="calendar"
+                  android="calendar_month"
+                  color="#FFFFFF"
+                  size={19}
+                />
+              </View>
+              <Text style={styles.radarEyebrow}>DEADLINE RADAR</Text>
+            </View>
+            <View style={styles.radarPeriod}>
+              <Text style={styles.radarPeriodText}>NEXT 30 DAYS</Text>
+            </View>
+          </View>
+
+          <Text accessibilityRole="header" style={styles.radarTitle}>
+            A little more peace of mind.
+          </Text>
+          <Text style={styles.radarDescription}>
+            Your upcoming document deadlines will appear here.
+          </Text>
+
+          <View style={styles.radarDivider} />
+          <View style={styles.radarStatusRow}>
+            <View style={styles.radarStatusIcon}>
+              <AppSymbol
+                ios="checkmark"
+                android="check"
+                color={palette.teal}
+                size={17}
+              />
+            </View>
+            <Text style={styles.radarStatus}>
+              No deadlines to show yet
+            </Text>
+          </View>
+          <Text style={styles.radarFootnote}>
+            Add an expiry date to a document to see it here.
+          </Text>
+        </View>
+
+        <View style={styles.sectionHeader}>
+          <View>
+            <Text accessibilityRole="header" style={styles.sectionTitle}>
+              Quick actions
+            </Text>
+            <Text style={styles.sectionSubtitle}>Your next step, made simple</Text>
+          </View>
+          <View style={styles.previewPill}>
+            <Text style={styles.previewPillText}>PREVIEW</Text>
+          </View>
+        </View>
+
+        <View style={styles.actionsRow}>
+          <QuickAction
+            ios="viewfinder"
+            android="document_scanner"
+            title="Scan"
+            subtitle="Capture a page"
+            color={palette.primary}
+            palette={palette}
+          />
+          <QuickAction
+            ios="square.and.arrow.down"
+            android="file_download"
+            title="Import"
+            subtitle="Add a file"
+            color={palette.teal}
+            palette={palette}
+          />
+          <QuickAction
+            ios="magnifyingglass"
+            android="search"
+            title="Search"
+            subtitle="Find a detail"
+            color="#7659E8"
+            palette={palette}
+          />
+        </View>
+
+        <View style={styles.sectionHeader}>
+          <View>
+            <Text accessibilityRole="header" style={styles.sectionTitle}>
+              Your library
+            </Text>
+            <Text style={styles.sectionSubtitle}>Everything in its place</Text>
+          </View>
+          <Text style={styles.itemCount}>0 ITEMS</Text>
+        </View>
+
+        <View style={styles.emptyCard}>
+          <View style={styles.emptyIcon}>
+            <AppSymbol
+              ios="folder"
+              android="folder_open"
+              color={palette.primary}
+              size={24}
+            />
+          </View>
+          <Text style={styles.emptyTitle}>Your nest starts here</Text>
+          <Text style={styles.emptyDescription}>
+            Your saved documents will appear here, ready to browse whenever you need them.
+          </Text>
+          <View style={styles.emptyHint}>
+            <AppSymbol
+              ios="plus.circle.fill"
+              android="add_circle"
+              color={palette.teal}
+              size={17}
+            />
+            <Text style={styles.emptyHintText}>Add your first document</Text>
+          </View>
+        </View>
+
+        <View style={styles.profileCard}>
+          <View style={styles.profileIcon}>
+            <AppSymbol
+              ios="person.2.fill"
+              android="group"
+              color={palette.teal}
+              size={21}
+            />
+          </View>
+          <View style={styles.profileCopy}>
+            <Text style={styles.profileTitle}>Organize by person</Text>
+            <Text style={styles.profileDescription}>
+              Keep personal and family paperwork neatly grouped.
+            </Text>
+          </View>
+          <AppSymbol
+            ios="chevron.right"
+            android="chevron_right"
+            color={palette.muted}
+            size={17}
+          />
+        </View>
+
+        <Text style={styles.footerNote}>
+          Your documents stay yours. Add only what you choose to organize.
+        </Text>
+      </ScrollView>
+    </SafeAreaView>
+  );
+}
+
+function createStyles(palette: Palette) {
+  return StyleSheet.create({
+    safeArea: {
+      flex: 1,
+      backgroundColor: palette.background,
+    },
+    content: {
+      width: "100%",
+      maxWidth: 760,
+      alignSelf: "center",
+      paddingHorizontal: 20,
+      paddingTop: 14,
+      paddingBottom: 36,
+    },
+    header: {
+      minHeight: 46,
+      flexDirection: "row",
+      alignItems: "center",
+      justifyContent: "space-between",
+    },
+    brandGroup: {
+      flexDirection: "row",
+      alignItems: "center",
+      gap: 11,
+    },
+    brandMark: {
+      width: 40,
+      height: 40,
+      borderRadius: 13,
+      alignItems: "center",
+      justifyContent: "center",
+      backgroundColor: palette.primary,
+    },
+    brand: {
+      color: palette.text,
+      fontSize: 19,
+      fontWeight: "800",
+      letterSpacing: -0.4,
+    },
+    brandCaption: {
+      color: palette.muted,
+      fontSize: 9,
+      letterSpacing: 1.3,
+      fontWeight: "700",
+      marginTop: 2,
+    },
+    headerBadge: {
+      width: 42,
+      height: 42,
+      borderRadius: 21,
+      borderWidth: 1,
+      borderColor: palette.border,
+      backgroundColor: palette.surface,
+      alignItems: "center",
+      justifyContent: "center",
+    },
+    intro: {
+      marginTop: 30,
+      marginBottom: 23,
+    },
+    pageTitle: {
+      color: palette.text,
+      fontSize: 31,
+      lineHeight: 37,
+      fontWeight: "800",
+      letterSpacing: -0.8,
+    },
+    pageSubtitle: {
+      color: palette.muted,
+      fontSize: 14,
+      lineHeight: 21,
+      marginTop: 9,
+      maxWidth: 440,
+    },
+    radarCard: {
+      borderRadius: 21,
+      padding: 19,
+      backgroundColor: palette.radar,
+      borderWidth: 1,
+      borderColor: palette.radarBorder,
+      overflow: "hidden",
+    },
+    radarTopRow: {
+      flexDirection: "row",
+      alignItems: "center",
+      justifyContent: "space-between",
+      gap: 8,
+    },
+    radarLabelGroup: {
+      flexDirection: "row",
+      alignItems: "center",
+      gap: 9,
+    },
+    radarIcon: {
+      width: 34,
+      height: 34,
+      borderRadius: 11,
+      alignItems: "center",
+      justifyContent: "center",
+      backgroundColor: "rgba(255,255,255,0.12)",
+    },
+    radarEyebrow: {
+      color: "#FFFFFF",
+      fontSize: 11,
+      fontWeight: "800",
+      letterSpacing: 1.2,
+    },
+    radarPeriod: {
+      borderRadius: 20,
+      paddingHorizontal: 10,
+      paddingVertical: 6,
+      backgroundColor: "rgba(255,255,255,0.11)",
+    },
+    radarPeriodText: {
+      color: palette.radarMuted,
+      fontSize: 9,
+      fontWeight: "700",
+      letterSpacing: 0.6,
+    },
+    radarTitle: {
+      color: palette.radarText,
+      fontSize: 22,
+      lineHeight: 29,
+      fontWeight: "700",
+      marginTop: 20,
+    },
+    radarDescription: {
+      color: palette.radarMuted,
+      fontSize: 13,
+      lineHeight: 19,
+      marginTop: 5,
+    },
+    radarDivider: {
+      height: 1,
+      backgroundColor: "rgba(255,255,255,0.14)",
+      marginTop: 18,
+      marginBottom: 14,
+    },
+    radarStatusRow: {
+      flexDirection: "row",
+      alignItems: "center",
+      gap: 8,
+    },
+    radarStatusIcon: {
+      width: 25,
+      height: 25,
+      borderRadius: 13,
+      alignItems: "center",
+      justifyContent: "center",
+      backgroundColor: "rgba(53,207,193,0.17)",
+    },
+    radarStatus: {
+      color: palette.radarText,
+      fontSize: 13,
+      fontWeight: "700",
+    },
+    radarFootnote: {
+      color: palette.radarMuted,
+      fontSize: 11,
+      lineHeight: 16,
+      marginLeft: 33,
+      marginTop: 4,
+    },
+    sectionHeader: {
+      flexDirection: "row",
+      alignItems: "center",
+      justifyContent: "space-between",
+      marginTop: 27,
+      marginBottom: 13,
+    },
+    sectionTitle: {
+      color: palette.text,
+      fontSize: 18,
+      lineHeight: 24,
+      fontWeight: "700",
+    },
+    sectionSubtitle: {
+      color: palette.muted,
+      fontSize: 12,
+      lineHeight: 17,
+      marginTop: 2,
+    },
+    previewPill: {
+      paddingHorizontal: 9,
+      paddingVertical: 5,
+      borderRadius: 9,
+      backgroundColor: palette.surfaceMuted,
+    },
+    previewPillText: {
+      color: palette.muted,
+      fontSize: 9,
+      fontWeight: "800",
+      letterSpacing: 0.8,
+    },
+    actionsRow: {
+      flexDirection: "row",
+      gap: 10,
+    },
+    itemCount: {
+      color: palette.muted,
+      fontSize: 10,
+      fontWeight: "700",
+      letterSpacing: 0.7,
+    },
+    emptyCard: {
+      minHeight: 194,
+      alignItems: "center",
+      justifyContent: "center",
+      padding: 19,
+      borderRadius: 18,
+      borderWidth: 1,
+      borderColor: palette.border,
+      backgroundColor: palette.surface,
+    },
+    emptyIcon: {
+      width: 47,
+      height: 47,
+      borderRadius: 16,
+      alignItems: "center",
+      justifyContent: "center",
+      backgroundColor: palette.surfaceMuted,
+      marginBottom: 12,
+    },
+    emptyTitle: {
+      color: palette.text,
+      fontSize: 16,
+      fontWeight: "700",
+      textAlign: "center",
+    },
+    emptyDescription: {
+      maxWidth: 340,
+      color: palette.muted,
+      fontSize: 12,
+      lineHeight: 18,
+      textAlign: "center",
+      marginTop: 5,
+    },
+    emptyHint: {
+      flexDirection: "row",
+      alignItems: "center",
+      gap: 6,
+      marginTop: 13,
+    },
+    emptyHintText: {
+      color: palette.teal,
+      fontSize: 12,
+      fontWeight: "700",
+    },
+    profileCard: {
+      flexDirection: "row",
+      alignItems: "center",
+      gap: 12,
+      padding: 14,
+      marginTop: 14,
+      borderRadius: 16,
+      borderWidth: 1,
+      borderColor: palette.border,
+      backgroundColor: palette.surface,
+    },
+    profileIcon: {
+      width: 40,
+      height: 40,
+      borderRadius: 13,
+      alignItems: "center",
+      justifyContent: "center",
+      backgroundColor: palette.surfaceMuted,
+    },
+    profileCopy: {
+      flex: 1,
+    },
+    profileTitle: {
+      color: palette.text,
+      fontSize: 13,
+      fontWeight: "700",
+    },
+    profileDescription: {
+      color: palette.muted,
+      fontSize: 11,
+      lineHeight: 16,
+      marginTop: 3,
+    },
+    footerNote: {
+      color: palette.muted,
+      fontSize: 10,
+      lineHeight: 15,
+      textAlign: "center",
+      marginTop: 18,
+    },
+  });
+}
+

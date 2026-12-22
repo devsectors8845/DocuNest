@@ -1,9 +1,8 @@
-import { signIn } from "@/services/auth";
+import { getAuthErrorMessage, resetPassword, signIn } from "@/services/auth";
 import { router } from "expo-router";
 import { useState } from "react";
 import {
     ActivityIndicator,
-    Alert,
     ImageBackground,
     KeyboardAvoidingView,
     Platform,
@@ -16,18 +15,24 @@ import {
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
+type Notice = { kind: "error" | "success"; title: string; message: string };
+
 export default function SignInScreen() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [resetLoading, setResetLoading] = useState(false);
+  const [notice, setNotice] = useState<Notice | null>(null);
 
   const handleSignIn = async () => {
+    setNotice(null);
     if (!email.trim() || !password) {
-      Alert.alert(
-        "Missing information",
-        "Please enter your email and password.",
-      );
+      setNotice({
+        kind: "error",
+        title: "Missing information",
+        message: "Please enter your email and password.",
+      });
       return;
     }
 
@@ -35,15 +40,46 @@ export default function SignInScreen() {
       setLoading(true);
 
       await signIn(email.trim(), password);
-
-      Alert.alert("Welcome back!", "You have signed in successfully.");
-    } catch (error: any) {
-      Alert.alert(
-        "Sign in failed",
-        error?.message || "Please check your email and password.",
-      );
+      router.replace("/explore");
+    } catch (error: unknown) {
+      setNotice({
+        kind: "error",
+        title: "Sign in failed",
+        message: getAuthErrorMessage(error),
+      });
     } finally {
       setLoading(false);
+    }
+  };
+
+  const handleResetPassword = async () => {
+    setNotice(null);
+    if (!email.trim()) {
+      setNotice({
+        kind: "error",
+        title: "Enter your email",
+        message: "Add your email address first.",
+      });
+      return;
+    }
+
+    try {
+      setResetLoading(true);
+      await resetPassword(email.trim());
+      setNotice({
+        kind: "success",
+        title: "Check your email",
+        message:
+          "If an account exists for this address, Firebase has sent a password reset link.",
+      });
+    } catch (error: unknown) {
+      setNotice({
+        kind: "error",
+        title: "Could not send reset link",
+        message: getAuthErrorMessage(error),
+      });
+    } finally {
+      setResetLoading(false);
     }
   };
 
@@ -75,6 +111,21 @@ export default function SignInScreen() {
                   Sign in to access your secure document space.
                 </Text>
               </View>
+
+              {notice && (
+                <View
+                  accessibilityRole="alert"
+                  style={[
+                    styles.notice,
+                    notice.kind === "success"
+                      ? styles.successNotice
+                      : styles.errorNotice,
+                  ]}
+                >
+                  <Text style={styles.noticeTitle}>{notice.title}</Text>
+                  <Text style={styles.noticeMessage}>{notice.message}</Text>
+                </View>
+              )}
 
               <View style={styles.form}>
                 <View style={styles.inputGroup}>
@@ -121,6 +172,17 @@ export default function SignInScreen() {
                 </View>
 
                 <Pressable
+                  onPress={handleResetPassword}
+                  disabled={loading || resetLoading}
+                  hitSlop={8}
+                  accessibilityRole="button"
+                >
+                  <Text style={styles.resetLink}>
+                    {resetLoading ? "Sending reset link…" : "Forgot password?"}
+                  </Text>
+                </Pressable>
+
+                <Pressable
                   onPress={handleSignIn}
                   disabled={loading}
                   style={({ pressed }) => [
@@ -137,7 +199,7 @@ export default function SignInScreen() {
                 </Pressable>
 
                 <View style={styles.signUpRow}>
-                  <Text style={styles.signUpText}>Don't have an account? </Text>
+                  <Text style={styles.signUpText}>Don&apos;t have an account? </Text>
 
                   <Pressable onPress={() => router.replace("/(auth)/signup")}>
                     <Text style={styles.signUpLink}>Create Account</Text>
@@ -185,6 +247,31 @@ const styles = StyleSheet.create({
   header: {
     alignItems: "center",
     marginBottom: 35,
+  },
+  notice: {
+    borderRadius: 12,
+    borderWidth: 1,
+    padding: 14,
+    marginBottom: 18,
+    gap: 5,
+  },
+  successNotice: {
+    backgroundColor: "rgba(14, 175, 168, 0.16)",
+    borderColor: "rgba(53, 207, 193, 0.55)",
+  },
+  errorNotice: {
+    backgroundColor: "rgba(220, 70, 70, 0.16)",
+    borderColor: "rgba(255, 125, 125, 0.55)",
+  },
+  noticeTitle: {
+    color: "#FFFFFF",
+    fontSize: 14,
+    fontWeight: "700",
+  },
+  noticeMessage: {
+    color: "#E7F0FF",
+    fontSize: 13,
+    lineHeight: 19,
   },
   brand: {
     color: "#FFFFFF",
@@ -241,6 +328,12 @@ const styles = StyleSheet.create({
     color: "#55CFFF",
     fontSize: 13,
     fontWeight: "600",
+  },
+  resetLink: {
+    color: "#55CFFF",
+    fontSize: 13,
+    fontWeight: "600",
+    textAlign: "right",
   },
   signInButton: {
     minHeight: 54,

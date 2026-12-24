@@ -2,16 +2,16 @@ import { getAuthErrorMessage, signUp } from "@/services/auth";
 import { router } from "expo-router";
 import { useState } from "react";
 import {
-    ActivityIndicator,
-    ImageBackground,
-    KeyboardAvoidingView,
-    Platform,
-    Pressable,
-    ScrollView,
-    StyleSheet,
-    Text,
-    TextInput,
-    View,
+  ActivityIndicator,
+  ImageBackground,
+  KeyboardAvoidingView,
+  Platform,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TextInput,
+  View,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
@@ -64,13 +64,14 @@ export default function SignUpScreen() {
 
     try {
       setLoading(true);
-      await signUp(fullName.trim(), email.trim(), password);
-      setNotice({
-        kind: "success",
-        title: "Account created",
-        message:
-          "Open the verification link Firebase sent to your email. Then sign in to continue.",
-      });
+      await signUp(
+        fullName.trim(),
+        email.trim(),
+        password,
+        usageType,
+        planType,
+      );
+      router.replace("/explore");
     } catch (error: unknown) {
       setNotice({
         kind: "error",

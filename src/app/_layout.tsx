@@ -1,17 +1,17 @@
-import { onAuthStateChanged } from "firebase/auth";
 import { Stack } from "expo-router";
+import { onAuthStateChanged } from "firebase/auth";
 import { useEffect, useState } from "react";
 import { ActivityIndicator, StyleSheet, View } from "react-native";
 
 import { auth } from "@/services/firebase";
 
 export default function RootLayout() {
-  const [isVerified, setIsVerified] = useState(false);
+  const [isSignedIn, setIsSignedIn] = useState(false);
   const [authReady, setAuthReady] = useState(false);
 
   useEffect(() => {
     return onAuthStateChanged(auth, (user) => {
-      setIsVerified(Boolean(user?.emailVerified));
+      setIsSignedIn(Boolean(user));
       setAuthReady(true);
     });
   }, []);
@@ -19,7 +19,10 @@ export default function RootLayout() {
   if (!authReady) {
     return (
       <View style={styles.loading}>
-        <ActivityIndicator color="#20C9F5" accessibilityLabel="Loading account" />
+        <ActivityIndicator
+          color="#20C9F5"
+          accessibilityLabel="Loading account"
+        />
       </View>
     );
   }
@@ -27,11 +30,14 @@ export default function RootLayout() {
   return (
     <Stack screenOptions={{ headerShown: false }}>
       <Stack.Screen name="index" />
-      <Stack.Protected guard={!isVerified} redirectTo="explore">
+
+      <Stack.Protected guard={!isSignedIn} redirectTo="explore">
         <Stack.Screen name="(auth)" />
       </Stack.Protected>
-      <Stack.Protected guard={isVerified} redirectTo="(auth)/signin">
+
+      <Stack.Protected guard={isSignedIn} redirectTo="(auth)/signin">
         <Stack.Screen name="explore" />
+        <Stack.Screen name="scan" />
       </Stack.Protected>
     </Stack>
   );

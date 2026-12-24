@@ -1,38 +1,47 @@
 import {
   createUserWithEmailAndPassword,
-  reload,
-  sendEmailVerification,
   sendPasswordResetEmail,
   signInWithEmailAndPassword,
   signOut,
   updateProfile,
 } from "firebase/auth";
+import {
+  doc,
+  getDoc,
+  serverTimestamp,
+  setDoc,
+} from "firebase/firestore";
 
 import { auth } from "./firebase";
+import { db } from "./firestore";
 
-export const EMAIL_NOT_VERIFIED = "auth/email-not-verified";
+type UsageType = "Personal" | "Family" | "Office";
+type PlanType = "Single" | "Family";
 
-export async function signUp(name: string, email: string, password: string) {
+export async function signUp(
+  name: string,
+  email: string,
+  password: string,
+  usageType: UsageType,
+  planType: PlanType,
+) {
   const credential = await createUserWithEmailAndPassword(
     auth,
     email.trim(),
     password,
   );
 
-  // Keep account creation usable even if the optional profile name update fails.
-  try {
-    await updateProfile(credential.user, { displayName: name.trim() });
-  } catch {
-    // A profile name is helpful but must not prevent the verification email.
-  }
-
-  try {
-    await sendEmailVerification(credential.user);
-  } finally {
-    // Firebase signs a new user in immediately. Sign out until the email is
-    // verified so an unverified account cannot enter the app.
-    await signOut(auth);
-  }
+  await updateProfile(credential.user, { displayName: name.trim() });
+  await setDoc(doc(db, "users", credential.user.uid), {
+    uid: credential.user.uid,
+    name: name.trim(),
+    email: email.trim(),
+    usageType,
+    planType,
+    createdAt: serverTimestamp(),
+    updatedAt: serverTimestamp(),
+  });
+  return credential.user;
 }
 
 export async function signIn(email: string, password: string) {
@@ -42,17 +51,18 @@ export async function signIn(email: string, password: string) {
     password,
   );
 
-  await reload(credential.user);
-  if (!credential.user.emailVerified) {
-    try {
-      await sendEmailVerification(credential.user);
-    } finally {
-      await signOut(auth);
-    }
-
-    const error = new Error(EMAIL_NOT_VERIFIED) as Error & { code: string };
-    error.code = EMAIL_NOT_VERIFIED;
-    throw error;
+  const profileRef = doc(db, "users", credential.user.uid);
+  const profile = await getDoc(profileRef);
+  if (!profile.exists()) {
+    await setDoc(profileRef, {
+      uid: credential.user.uid,
+      name: credential.user.displayName ?? "",
+      email: credential.user.email ?? email.trim(),
+      usageType: "Personal",
+      planType: "Single",
+      createdAt: serverTimestamp(),
+      updatedAt: serverTimestamp(),
+    });
   }
 
   return credential.user;
@@ -73,8 +83,6 @@ export function getAuthErrorMessage(error: unknown) {
       : "";
 
   switch (code) {
-    case EMAIL_NOT_VERIFIED:
-      return "Your email is not verified yet. We sent another verification link. Open it, then sign in again.";
     case "auth/email-already-in-use":
       return "An account already exists for this email. Try signing in instead.";
     case "auth/invalid-email":
@@ -91,7 +99,11 @@ export function getAuthErrorMessage(error: unknown) {
       return "Could not connect. Check your internet connection and try again.";
     case "auth/operation-not-allowed":
       return "Email and password sign-in is not enabled for this Firebase project.";
+    case "auth/invalid-api-key":
+      return "The Firebase API key is missing or invalid. Check the app's Firebase environment settings.";
+    case "permission-denied":
+      return "Firestore blocked the user profile write. Create the database and publish the user-only rules provided for this app.";
     default:
-      return "Authentication could not be completed. Please try again.";
+      return "Authentication or profile setup failed. Check the Firebase project and Firestore security rules, then try again.";
   }
 }
